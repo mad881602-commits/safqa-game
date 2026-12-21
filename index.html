@@ -195,6 +195,18 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
 .panel button{width:100%;margin-top:8px;background:linear-gradient(180deg,#d9ff6a,#a9e021);
   color:#101a06;box-shadow:0 6px 18px rgba(200,255,61,.3)}
 #btnAgain{background:linear-gradient(180deg,#d9ff6a,#a9e021)}
+.panel button.ghost{background:transparent;border:1.5px solid rgba(200,255,61,.55);color:var(--lime);
+  box-shadow:none;margin-top:8px}
+#turn{display:none;justify-content:center;padding:0 12px 6px}
+#turn.on{display:flex}
+#turn span{background:rgba(200,255,61,.12);border:1px solid rgba(200,255,61,.45);color:var(--lime);
+  font-weight:900;font-size:12px;padding:5px 16px;border-radius:99px}
+.nfield{display:block;margin:10px 0;font-size:12px;color:#9fb08a;text-align:right}
+.nfield input{display:block;width:100%;margin-top:6px;background:#0d1608;border:1px solid rgba(200,255,61,.35);
+  border-radius:12px;color:#eaf5d8;padding:12px;font-size:15px;font-weight:800;text-align:center;font-family:inherit}
+.hnames{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:900;margin:0 2px 8px}
+.hnames b:first-child{color:var(--lime)}
+.hnames b:last-child{color:#93c5fd}
 .panel .rules{text-align:right;font-size:12.5px;line-height:1.85;color:#dbe8cb;margin:6px 0 12px}
 .panel .rules b{color:var(--lime)}
 .tabs{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:6}
@@ -234,16 +246,18 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
     <button id="sound" type="button" aria-label="الصوت">🔊</button>
   </header>
 
+  <div id="turn"><span id="turnTxt"></span></div>
+
   <section id="studio">
     <div class="pres you">
       <div class="cam">CAM 1</div><div class="rec"></div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><circle cx="50" cy="34" r="15" fill="#2f4470"/><path d="M18 100c0-19 14-30 32-30s32 11 32 30z" fill="#2f4470"/></svg>
-      <div class="who"><span class="pill name">فريقك</span><span class="pill ovr" id="ovrYou">—</span></div>
+      <div class="who"><span class="pill name" id="nameYou">فريقك</span><span class="pill ovr" id="ovrYou">—</span></div>
     </div>
     <div class="pres rival">
       <div class="cam">CAM 2</div><div class="rec"></div>
       <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><circle cx="50" cy="34" r="15" fill="#243a5e"/><path d="M18 100c0-19 14-30 32-30s32 11 32 30z" fill="#243a5e"/></svg>
-      <div class="who"><span class="pill name">الخصم</span><span class="pill ovr" id="ovrRival">84</span></div>
+      <div class="who"><span class="pill name" id="nameRival">الخصم</span><span class="pill ovr" id="ovrRival">84</span></div>
     </div>
   </section>
 
@@ -279,7 +293,8 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
         <b>مقلب</b> — تخاطر: ممكن يطلع أعلى، وممكن يطلع أقل بكتير.<br>
         آخر حاجة: تقييم تشكيلتك ضد تقييم الخصم.
       </div>
-      <button id="btnStart" type="button">يلا نبدأ</button>
+      <button id="btnSolo" type="button">العب لوحدك</button>
+      <button id="btnDuo" class="ghost" type="button">اتنين على نفس الموبايل</button>
     </div>
   </div>
 
@@ -287,10 +302,29 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
     <div class="panel">
       <h2>النتيجة النهائية</h2>
       <div class="score"><b class="me" id="resYou">0</b><i>:</i><b class="op" id="resOp">0</b></div>
+      <div class="hnames"><b id="resNameA">فريقك</b><b id="resNameB">الخصم</b></div>
       <div class="verdict" id="verdict"></div>
       <div id="h2h"></div>
       <div class="sub" id="resSub"></div>
       <button id="btnAgain" type="button">العب تاني</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovNames">
+    <div class="panel">
+      <h2>مين بيلعب؟</h2>
+      <div class="sub">اللاعب الأول يلعب الأول، وبعدها بيسلّم الموبايل لصاحبه.</div>
+      <label class="nfield">اللاعب الأول<input id="nm1" maxlength="12" value="لاعب ١"></label>
+      <label class="nfield">اللاعب التاني<input id="nm2" maxlength="12" value="لاعب ٢"></label>
+      <button id="btnNamesGo" type="button">يلا نبدأ</button>
+    </div>
+  </div>
+
+  <div class="ov" id="ovHand">
+    <div class="panel">
+      <h2 id="handTitle">خلصت دورك</h2>
+      <div class="sub" id="handSub"></div>
+      <button id="btnHandGo" type="button">أنا جاهز</button>
     </div>
   </div>
 </div>
@@ -513,6 +547,7 @@ const S = {
   rival:new Array(11).fill(null), taken:new Set(),
   cur:null, phase:"start", busy:false, view:"you"
 };
+const G = {mode:"solo", names:["فريقك","الخصم"], p:0, res:[null,null]};
 function rivalSquad(){
   return RIVAL_XI.map(e=>{
     const pl = PLAYERS.find(p=>p.e===e);
@@ -652,11 +687,18 @@ function renderPlayer(pl){
 
 /* ============ flow ============ */
 function startRun(){
+  const duo = G.mode==="duo";
+  $("turn").classList.toggle("on", duo);
+  $("turnTxt").textContent = duo ? "دور: " + G.names[G.p] : "";
+  $("nameYou").textContent = duo ? G.names[G.p] : "فريقك";
+  $("nameRival").textContent = duo ? G.names[1-G.p] : "الخصم";
+  $("tabYou").style.display = duo ? "none" : "";
+  $("tabRival").style.display = duo ? "none" : "";
   S.pack=0; S.i=0; S.slot=0; S.squad=new Array(11).fill(null);
   S.cur=null; S.phase="start"; S.busy=false; S.taken=new Set();
-  S.rival = rivalSquad();
+  S.rival = duo ? [] : rivalSquad();
   buildSlots(); paintOvr(false); setView("you");
-  $("ovrRival").textContent = ovrOf(S.rival);
+  $("ovrRival").textContent = duo ? "—" : ovrOf(S.rival);
   $("card").classList.remove("show","flip","shake","enter");
   $("stamp").classList.remove("on");
   $("delta").classList.remove("on");
@@ -794,10 +836,12 @@ function dock(){
 
 function finish(){
   const you = ovr(), them = ovrOf(S.rival);
+  if(G.mode==="duo"){ duoFinish(you); return; }
   S.phase="done";
   $("btnMain").disabled=true;
   $("resYou").textContent = you;
   $("resOp").textContent = them;
+  $("resNameA").textContent = "فريقك"; $("resNameB").textContent = "الخصم";
   const win = you > them, draw = you === them;
   $("verdict").textContent = win ? "كسبت الخصم" : draw ? "تعادل" : "الخصم كسب";
   $("verdict").style.color = win ? "#C8FF3D" : draw ? "#fbbf24" : "#93c5fd";
@@ -824,14 +868,72 @@ function finish(){
   },600);
 }
 
+function duoFinish(you){
+  S.phase="done";
+  $("btnMain").disabled=true; $("btnRisk").disabled=true;
+  const list = S.squad.filter(Boolean);
+  G.res[G.p] = {squad:list, ovr:you, best:list.slice().sort((a,b)=>b.r-a.r)[0]||null};
+  if(G.p===0){
+    setTimeout(()=>{
+      $("handTitle").textContent = G.names[0] + " خلص دورك";
+      $("handSub").textContent = "تقييمك اتخزن ومش هيظهر لحد آخر اللعبة. سلّم الموبايل لـ" + G.names[1] + " وخليه يلعب من الأول.";
+      $("ovHand").classList.add("on");
+      Snd.stinger();
+    }, 600);
+    return;
+  }
+  const a = G.res[0], b = G.res[1];
+  const win = a.ovr > b.ovr, draw = a.ovr === b.ovr;
+  $("resYou").textContent = a.ovr; $("resOp").textContent = b.ovr;
+  $("resNameA").textContent = G.names[0]; $("resNameB").textContent = G.names[1];
+  $("verdict").textContent = win ? G.names[0] + " كسب" : draw ? "تعادل" : G.names[1] + " كسب";
+  $("verdict").style.color = win ? "#C8FF3D" : draw ? "#fbbf24" : "#93c5fd";
+  const lines = [["حراسة","GK"],["دفاع","DEF"],["وسط","MID"],["هجوم","ATT"]];
+  $("h2h").innerHTML = lines.map(([lb,pos])=>{
+    const x = ovrOf(a.squad.filter(p=>p.pos===pos));
+    const y = ovrOf(b.squad.filter(p=>p.pos===pos));
+    const cls = x>y ? "up" : x<y ? "dn" : "";
+    return `<div class="hrow"><span class="hl">${lb}</span>
+      <span class="hv ${cls}">${x||"-"}</span><span class="hvs">:</span>
+      <span class="hv2">${y||"-"}</span></div>`;
+  }).join("");
+  let sub = win ? `${G.names[0]} أعلى بـ ${a.ovr-b.ovr} نقطة.`
+    : draw ? "نفس التقييم بالظبط." : `${G.names[1]} أعلى بـ ${b.ovr-a.ovr} نقطة.`;
+  if(a.best) sub += ` أفضل كارت عند ${G.names[0]}: ${a.best.e} (${a.best.r}).`;
+  if(b.best) sub += ` وأفضل كارت عند ${G.names[1]}: ${b.best.e} (${b.best.r}).`;
+  $("resSub").textContent = sub;
+  setTimeout(()=>{ $("ovResult").classList.add("on"); (win||draw) ? Snd.win() : Snd.stinger(); }, 500);
+}
+
 /* ============ wiring ============ */
-$("btnStart").addEventListener("click", ()=>{
-  Snd.unlock();
+function beginRun(){
   $("ovStart").classList.remove("on");
   startRun();
   setHint("الباك الأول · ٤ كروت");
+}
+$("btnSolo").addEventListener("click", ()=>{
+  Snd.unlock();
+  G.mode="solo"; G.p=0; G.res=[null,null]; G.names=["فريقك","الخصم"];
+  beginRun();
 });
-$("btnAgain").addEventListener("click", ()=>{ $("ovResult").classList.remove("on"); startRun(); });
+$("btnDuo").addEventListener("click", ()=>{ Snd.unlock(); $("ovNames").classList.add("on"); });
+$("btnNamesGo").addEventListener("click", ()=>{
+  const n1 = ($("nm1").value||"").trim() || "لاعب ١";
+  const n2 = ($("nm2").value||"").trim() || "لاعب ٢";
+  G.mode="duo"; G.names=[n1,n2]; G.p=0; G.res=[null,null];
+  $("ovNames").classList.remove("on");
+  beginRun();
+});
+$("btnHandGo").addEventListener("click", ()=>{
+  $("ovHand").classList.remove("on");
+  G.p = 1;
+  beginRun();
+});
+$("btnAgain").addEventListener("click", ()=>{
+  $("ovResult").classList.remove("on");
+  if(G.mode==="duo"){ G.p=0; G.res=[null,null]; }
+  startRun();
+});
 $("btnMain").addEventListener("click", ()=>{
   if(S.busy) return;
   if(S.phase==="start") openCard();
