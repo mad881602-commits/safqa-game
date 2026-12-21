@@ -216,6 +216,7 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
 .nfield{display:block;margin:10px 0;font-size:12px;color:#9fb08a;text-align:right}
 .nfield input{display:block;width:100%;margin-top:6px;background:#0d1608;border:1px solid rgba(200,255,61,.35);
   border-radius:12px;color:#eaf5d8;padding:12px;font-size:15px;font-weight:800;text-align:center;font-family:inherit}
+.pres .who{display:none}
 .pbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0}
 .pbig{font-size:13px;font-weight:900;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pbig.you{color:#e9d5ff}.pbig.rival{color:#dbeafe}
@@ -890,15 +891,21 @@ function simMatch(A,B){
 }
 function reasonText(m){
   const d = m.gA - m.gB;
+  const gap = ovrOf(m.A) - ovrOf(m.B);
   const edgeA = m.aA - m.bD, edgeB = m.bA - m.aD;
   let first;
-  if(d >= 3) first = "فرق واضح في الفاعلية قدام المرمى";
-  else if(d === 2) first = "كنت الأخطر على المرمى في أغلب المباراة";
-  else if(d === 1) first = "مباراة متكافئة حسمتها التفاصيل";
-  else if(d === 0) first = "مباراة متكافئة واتقفلت بالتعادل";
-  else if(d === -1) first = "مباراة متكافئة والخصم كان أهدى قدام المرمى";
-  else if(d === -2) first = "الخصم كان الأخطر على المرمى في أغلب المباراة";
-  else first = "فرق واضح في الفاعلية قدام المرمى لصالح الخصم";
+  if(Math.abs(gap) >= 5){
+    if(gap < 0) first = d > 0 ? "الخصم كان أقوى على الورق، بس المحاكاة حسمتها لصالحك"
+      : d === 0 ? "الخصم كان أقوى على الورق، والمحاكاة خرجت بالتعادل"
+      : "الخصم كان أقوى على الورق، والمحاكاة أكدت الفرق";
+    else first = d > 0 ? "كنت أقوى على الورق، والمحاكاة أكدت الفرق"
+      : d === 0 ? "كنت أقوى على الورق، والمحاكاة خرجت بالتعادل"
+      : "كنت أقوى على الورق، بس المحاكاة قلبتها عليك";
+  } else if(d >= 2) first = "مباراة قريبة على الورق وحسمتها الفاعلية قدام المرمى";
+  else if(d === 1) first = "مباراة قريبة على الورق حسمتها التفاصيل";
+  else if(d === 0) first = "مباراة قريبة على الورق واتقفلت بالتعادل";
+  else if(d === -1) first = "مباراة قريبة على الورق والخصم كان أهدى قدام المرمى";
+  else first = "مباراة قريبة على الورق والخصم كان أخطر قدام المرمى";
   let second;
   if(d === 0 && m.gA === 0) second = "الدفاعين كانوا في يومهم";
   else if(d > 0 && edgeA > edgeB + 1.6) second = "خط هجومك كان أقوى من دفاعهم";
