@@ -88,8 +88,8 @@ html,body{margin:0;height:100%;background:var(--dark);overflow:hidden;
 .slot.filled{border:1.5px solid rgba(200,255,61,.75);background:linear-gradient(180deg,#1c2a10,#0b1206);
   box-shadow:0 0 10px rgba(200,255,61,.25)}
 .slot.filled .r{font-family:ui-monospace,monospace;font-weight:900;font-size:16px;color:var(--lime)}
-.slot.filled .n{font-size:7px;font-weight:800;color:#dfe8d5;letter-spacing:.3px;
-  max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.filled .n{font-size:6.5px;font-weight:800;color:#dfe8d5;letter-spacing:0;
+  max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.1}
 .slot.active{border-color:var(--lime);background:rgba(200,255,61,.12);
   box-shadow:0 0 0 3px rgba(200,255,61,.15)}
 .slot.pop{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
@@ -138,7 +138,11 @@ html,body{margin:0;height:100%;background:var(--dark);overflow:hidden;
 .playerface .burst{position:absolute;inset:0;opacity:.28;
   background:conic-gradient(from 0deg,rgba(200,255,61,.85) 0 2deg,transparent 2deg 26deg)}
 .playerface .bar{flex:0 0 auto;background:#0d1507;border-top:2px solid rgba(200,255,61,.6);
-  display:flex;align-items:center;gap:5px;padding:6px 24px 7px;min-width:0}
+  display:flex;flex-direction:column;gap:2px;padding:6px 22px 7px;min-width:0}
+.playerface .bar .r1{display:flex;align-items:center;gap:5px;min-width:0}
+.playerface .bar .r2{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;
+  color:#cfe0bd;white-space:nowrap;overflow:hidden;justify-content:flex-start;padding-inline-start:1px}
+.playerface .bar .r2 i{width:7px;height:7px;border-radius:2px;flex:0 0 auto}
 .playerface .bar .chip{background:var(--lime);color:#101a06;font-family:ui-monospace,monospace;
   font-weight:900;font-size:17px;padding:0 6px;border-radius:5px;flex:0 0 auto}
 .playerface .bar .fl{width:19px;height:13px;border-radius:2px;overflow:hidden;flex:0 0 auto}
@@ -193,6 +197,31 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
 #btnAgain{background:linear-gradient(180deg,#d9ff6a,#a9e021)}
 .panel .rules{text-align:right;font-size:12.5px;line-height:1.85;color:#dbe8cb;margin:6px 0 12px}
 .panel .rules b{color:var(--lime)}
+.tabs{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:6}
+.tab{min-width:0;height:27px;padding:0 13px;font-size:11px;font-weight:900;border-radius:999px;
+  background:rgba(0,0,0,.5);color:#cfe0bd;border:1px solid rgba(255,255,255,.2);box-shadow:none}
+.tab.on{background:var(--lime);color:#101a06;border-color:var(--lime)}
+#rivalSlots{position:absolute;inset:0}
+.slot.rival{border-style:solid;border-color:rgba(147,197,253,.75);
+  background:linear-gradient(180deg,#12203a,#070d16);box-shadow:0 0 10px rgba(59,130,246,.25)}
+.slot.rival .r{color:#93c5fd}
+.slot.rival .n{color:#dbeafe}
+.playerface{position:relative}
+
+.rar-gold{border-color:#FFD54A !important;box-shadow:0 0 26px rgba(255,213,74,.4)}
+.rar-silver{border-color:#C9D6E4 !important;box-shadow:0 0 18px rgba(201,214,228,.22)}
+.rar-bronze{border-color:#CD7F32 !important;box-shadow:0 0 18px rgba(205,127,50,.22)}
+.rar-gold .chip{background:#FFD54A}
+.rar-silver .chip{background:#C9D6E4}
+.rar-bronze .chip{background:#CD7F32;color:#fff}
+#h2h{display:flex;flex-direction:column;gap:4px;margin:8px 0 4px}
+.hrow{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;
+  background:rgba(255,255,255,.06);border-radius:8px;padding:4px 10px}
+.hrow .hl{flex:1;text-align:right;color:#cfe0bd}
+.hrow .hv{color:#C8FF3D;font-family:ui-monospace,monospace;min-width:26px;text-align:center}
+.hrow .hv.dn{color:#f87171}
+.hrow .hvs{color:#556}
+.hrow .hv2{color:#93c5fd;font-family:ui-monospace,monospace;min-width:26px;text-align:center}
 </style>
 </head>
 <body>
@@ -223,7 +252,9 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
   <section id="pitch">
     <div id="mid"></div><div class="circle"></div>
     <div class="box top"></div><div class="box bot"></div>
+    <div class="tabs"><button id="tabYou" class="tab on" type="button">فريقك</button><button id="tabRival" class="tab" type="button">الخصم</button></div>
     <div id="slots"></div>
+    <div id="rivalSlots" style="display:none"></div>
     <div id="layer">
       <div id="card">
         <div class="glow"></div>
@@ -257,6 +288,7 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
       <h2>النتيجة النهائية</h2>
       <div class="score"><b class="me" id="resYou">0</b><i>:</i><b class="op" id="resOp">0</b></div>
       <div class="verdict" id="verdict"></div>
+      <div id="h2h"></div>
       <div class="sub" id="resSub"></div>
       <button id="btnAgain" type="button">العب تاني</button>
     </div>
@@ -268,23 +300,117 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
 /* ============ data ============ */
 const POS = {GK:"حارس", DEF:"مدافع", MID:"وسط", ATT:"مهاجم"};
 const POS_EN = {GK:"GK", DEF:"DEF", MID:"MID", ATT:"ATT"};
-const NAMES = ["M. SALEM","A. NABIL","Y. FATHY","K. ADEL","T. HASSAN","S. OMAR","R. KHALED",
-  "N. FARID","O. SAMIR","B. ASHRAF","F. MORSY","H. RAGAB","L. MORENO","D. KOVAC","J. SILVA",
-  "A. DIALLO","M. OKAFOR","P. NOVAK","E. LARSEN","I. HADDAD","Z. KAMEL","W. SAID"];
-const KITS = [["#e11d48","#0b1208"],["#2563eb","#e5e7eb"],["#f59e0b","#111827"],
-  ["#16a34a","#f8fafc"],["#7c3aed","#e9d5ff"],["#0ea5e9","#0b1208"],["#dc2626","#fde68a"]];
+const BAR = (dir, cols) => `<svg viewBox="0 0 3 2">${cols.map((c,i)=>{
+  const n=cols.length, sz=dir==='v'?3/n:2/n;
+  return dir==='v' ? `<rect x="${i*sz}" width="${sz}" height="2" fill="${c}"/>`
+                   : `<rect y="${i*sz}" width="3" height="${sz}" fill="${c}"/>`;
+}).join('')}</svg>`;
 const FLAGS = {
   EG:{n:"مصر",svg:'<svg viewBox="0 0 3 2"><rect width="3" height=".667" fill="#ce1126"/><rect y=".667" width="3" height=".667" fill="#fff"/><rect y="1.333" width="3" height=".667" fill="#000"/><circle cx="1.5" cy="1" r=".2" fill="#c9a227"/></svg>'},
   BR:{n:"البرازيل",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#009c3b"/><path d="M1.5 .25 2.8 1 1.5 1.75 .2 1z" fill="#ffdf00"/><circle cx="1.5" cy="1" r=".4" fill="#002776"/></svg>'},
-  AR:{n:"الأرجنتين",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#74acdf"/><rect y=".667" width="3" height=".667" fill="#fff"/><circle cx="1.5" cy="1" r=".2" fill="#f6b40e"/></svg>'},
+  AR:{n:"الأرجنتين",svg:BAR('h',["#74acdf","#fff","#74acdf"])},
   ES:{n:"إسبانيا",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/></svg>'},
-  FR:{n:"فرنسا",svg:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#0055a4"/><rect x="1" width="1" height="2" fill="#fff"/><rect x="2" width="1" height="2" fill="#ef4135"/></svg>'},
+  FR:{n:"فرنسا",svg:BAR('v',["#0055a4","#fff","#ef4135"])},
   PT:{n:"البرتغال",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#046a38"/><rect width="1.2" height="2" fill="#da291c"/><circle cx="1.2" cy="1" r=".34" fill="#ffdf00"/></svg>'},
   MA:{n:"المغرب",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#c1272d"/><path d="M1.5 .6 .62 1.25h1.76z" fill="none" stroke="#006233" stroke-width=".07"/></svg>'},
   JP:{n:"اليابان",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><circle cx="1.5" cy="1" r=".5" fill="#bc002d"/></svg>'},
-  NL:{n:"هولندا",svg:'<svg viewBox="0 0 3 2"><rect width="3" height=".667" fill="#ae1c28"/><rect y=".667" width="3" height=".667" fill="#fff"/><rect y="1.333" width="3" height=".667" fill="#21468b"/></svg>'},
-  SN:{n:"السنغال",svg:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#00853f"/><rect x="1" width="1" height="2" fill="#fdef42"/><rect x="2" width="1" height="2" fill="#e31b23"/><path d="M1.5 .7l.16.5h.52l-.42.3.16.5-.42-.3-.42.3.16-.5-.42-.3h.52z" fill="#00853f"/></svg>'}
+  NL:{n:"هولندا",svg:BAR('h',["#ae1c28","#fff","#21468b"])},
+  SN:{n:"السنغال",svg:'<svg viewBox="0 0 3 2"><rect width="1" height="2" fill="#00853f"/><rect x="1" width="1" height="2" fill="#fdef42"/><rect x="2" width="1" height="2" fill="#e31b23"/><path d="M1.5 .7l.16.5h.52l-.42.3.16.5-.42-.3-.42.3.16-.5-.42-.3h.52z" fill="#00853f"/></svg>'},
+  DE:{n:"ألمانيا",svg:BAR('h',["#000","#DD0000","#FFCE00"])},
+  IT:{n:"إيطاليا",svg:BAR('v',["#009246","#fff","#ce2b37"])},
+  BE:{n:"بلجيكا",svg:BAR('v',["#000","#FDDA24","#EF3340"])},
+  NO:{n:"النرويج",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#ba0c2f"/><rect x=".85" width=".5" height="2" fill="#fff"/><rect y=".75" width="3" height=".5" fill="#fff"/><rect x=".95" width=".3" height="2" fill="#00205b"/><rect y=".85" width="3" height=".3" fill="#00205b"/></svg>'},
+  HR:{n:"كرواتيا",svg:BAR('h',["#ff0000","#fff","#171796"])},
+  UY:{n:"أوروجواي",svg:BAR('h',["#fff","#0038a8","#fff","#0038a8"])},
+  CO:{n:"كولومبيا",svg:BAR('h',["#FCD116","#003893","#CE1126"])},
+  DZ:{n:"الجزائر",svg:BAR('v',["#006233","#fff"])},
+  GH:{n:"غانا",svg:BAR('h',["#ce1126","#fcd116","#006b3f"])},
+  NG:{n:"نيجيريا",svg:BAR('v',["#008751","#fff","#008751"])},
+  CI:{n:"كوت ديفوار",svg:BAR('v',["#F77F00","#fff","#009E60"])},
+  CM:{n:"الكاميرون",svg:BAR('v',["#007A5E","#CE1126","#FCD116"])},
+  AT:{n:"النمسا",svg:BAR('h',["#ED2939","#fff","#ED2939"])},
+  PL:{n:"بولندا",svg:BAR('h',["#fff","#dc143c"])},
+  TR:{n:"تركيا",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#E30A17"/><circle cx="1.2" cy="1" r=".42" fill="#fff"/><circle cx="1.35" cy="1" r=".34" fill="#E30A17"/><circle cx="1.72" cy="1" r=".1" fill="#fff"/></svg>'},
+  RS:{n:"صربيا",svg:BAR('h',["#C6363C","#0C4076","#fff"])},
+  SK:{n:"سلوفاكيا",svg:BAR('h',["#fff","#0B4EA2","#EE1C25"])},
+  GE:{n:"جورجيا",svg:BAR('h',["#fff","#fff"])},
+  UA:{n:"أوكرانيا",svg:BAR('h',["#0057B7","#FFD700"])},
+  SE:{n:"السويد",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#006AA7"/><rect x=".95" width=".4" height="2" fill="#FECC00"/><rect y=".8" width="3" height=".4" fill="#FECC00"/></svg>'},
+  DK:{n:"الدنمارك",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#C8102E"/><rect x=".9" width=".36" height="2" fill="#fff"/><rect y=".82" width="3" height=".36" fill="#fff"/></svg>'},
+  CH:{n:"سويسرا",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#D52B1E"/><rect x="1.35" y=".45" width=".3" height="1.1" fill="#fff"/><rect x=".95" y=".85" width="1.1" height=".3" fill="#fff"/></svg>'},
+  GB:{n:"إنجلترا",svg:'<svg viewBox="0 0 3 2"><rect width="3" height="2" fill="#fff"/><rect x="1.35" width=".3" height="2" fill="#CF142B"/><rect y=".85" width="3" height=".3" fill="#CF142B"/></svg>'},
+  US:{n:"أمريكا",svg:BAR('h',["#B22234","#fff","#B22234","#fff","#B22234"])},
+  MX:{n:"المكسيك",svg:BAR('v',["#006847","#fff","#ce1126"])},
+  KR:{n:"كوريا",svg:BAR('h',["#fff","#fff"])},
+  CA:{n:"كندا",svg:BAR('v',["#D80621","#fff","#D80621"])},
+  SI:{n:"سلوفينيا",svg:BAR('h',["#fff","#005DA4","#ED1C24"])}
 };
+
+/* real players: rating is a judgment figure for the game, club shown as text only (no crests) */
+const P = (n,e,pos,club,cc,r,nat)=>({n,e,pos,club,cc,r,nat});
+const PLAYERS = [
+  P("تيبو كورتوا","T. COURTOIS","GK","ريال مدريد","#FEBE10",89,"BE"),
+  P("أليسون بيكر","ALISSON","GK","ليفربول","#C8102E",88,"BR"),
+  P("جيانلويجي دوناروما","G. DONNARUMMA","GK","باريس سان جيرمان","#004170",87,"IT"),
+  P("إيدرسون","EDERSON","GK","مانشستر سيتي","#6CABDD",86,"BR"),
+  P("مانويل نوير","M. NEUER","GK","بايرن ميونخ","#DC052D",86,"DE"),
+  P("يان أوبلاك","J. OBLAK","GK","أتلتيكو مدريد","#CB3524",86,"SI"),
+  P("دافيد رايا","D. RAYA","GK","أرسنال","#EF0107",84,"ES"),
+  P("مايك مينيون","M. MAIGNAN","GK","ميلان","#FB090B",84,"FR"),
+
+  P("فيرجيل فان دايك","V. VAN DIJK","DEF","ليفربول","#C8102E",89,"NL"),
+  P("روبن دياز","R. DIAS","DEF","مانشستر سيتي","#6CABDD",88,"PT"),
+  P("أنطونيو روديغر","A. RUDIGER","DEF","ريال مدريد","#FEBE10",87,"DE"),
+  P("أشرف حكيمي","A. HAKIMI","DEF","باريس سان جيرمان","#004170",86,"MA"),
+  P("ويليام ساليبا","W. SALIBA","DEF","أرسنال","#EF0107",86,"FR"),
+  P("ماركينيوس","MARQUINHOS","DEF","باريس سان جيرمان","#004170",86,"BR"),
+  P("ترينت ألكسندر أرنولد","T. ALEXANDER-AR","DEF","ليفربول","#C8102E",86,"GB"),
+  P("أليساندرو باستوني","A. BASTONI","DEF","إنتر","#0068A8",85,"IT"),
+  P("داني كارفاخال","D. CARVAJAL","DEF","ريال مدريد","#FEBE10",85,"ES"),
+  P("ألفونسو ديفيز","A. DAVIES","DEF","بايرن ميونخ","#DC052D",85,"CA"),
+  P("جوسكو غفارديول","J. GVARDIOL","DEF","مانشستر سيتي","#6CABDD",85,"HR"),
+  P("ديفيد ألابا","D. ALABA","DEF","ريال مدريد","#FEBE10",84,"AT"),
+  P("تيو هيرنانديز","T. HERNANDEZ","DEF","ميلان","#FB090B",84,"FR"),
+  P("جول كوندي","J. KOUNDE","DEF","برشلونة","#A50044",84,"FR"),
+  P("أليخاندرو بالدي","A. BALDE","DEF","برشلونة","#A50044",83,"ES"),
+  P("نيكو شالوباه","N. SCHLOTTERBECK","DEF","دورتموند","#FDE100",82,"DE"),
+
+  P("رودري","RODRI","MID","مانشستر سيتي","#6CABDD",91,"ES"),
+  P("جود بيلينغهام","J. BELLINGHAM","MID","ريال مدريد","#FEBE10",90,"GB"),
+  P("كيفن دي بروين","K. DE BRUYNE","MID","مانشستر سيتي","#6CABDD",90,"BE"),
+  P("فيديريكو فالفيردي","F. VALVERDE","MID","ريال مدريد","#FEBE10",88,"UY"),
+  P("جوشوا كيميش","J. KIMMICH","MID","بايرن ميونخ","#DC052D",87,"DE"),
+  P("برونو فرنانديز","B. FERNANDES","MID","مانشستر يونايتد","#DA291C",87,"PT"),
+  P("مارتن أوديغارد","M. ODEGAARD","MID","أرسنال","#EF0107",86,"NO"),
+  P("ديكلان رايس","D. RICE","MID","أرسنال","#EF0107",86,"GB"),
+  P("نيكولو باريلا","N. BARELLA","MID","إنتر","#0068A8",86,"IT"),
+  P("بيدري","PEDRI","MID","برشلونة","#A50044",86,"ES"),
+  P("فيتينيا","VITINHA","MID","باريس سان جيرمان","#004170",85,"PT"),
+  P("أليكسيس ماك أليستر","A. MAC ALLISTER","MID","ليفربول","#C8102E",84,"AR"),
+  P("حكيم زياش","H. ZIYECH","MID","الدحيل","#B01E2E",82,"MA"),
+  P("إنزو فيرنانديز","E. FERNANDEZ","MID","تشيلسي","#034694",82,"AR"),
+  P("وارن زايير إيمري","W. ZAIRE-EMERY","MID","باريس سان جيرمان","#004170",83,"FR"),
+  P("غرانيت تشاكا","G. XHAKA","MID","باير ليفركوزن","#E32221",84,"CH"),
+
+  P("كيليان مبابي","K. MBAPPE","ATT","ريال مدريد","#FEBE10",91,"FR"),
+  P("إيرلينغ هالاند","E. HAALAND","ATT","مانشستر سيتي","#6CABDD",91,"NO"),
+  P("فينيسيوس جونيور","VINICIUS JR","ATT","ريال مدريد","#FEBE10",90,"BR"),
+  P("هاري كين","H. KANE","ATT","بايرن ميونخ","#DC052D",90,"GB"),
+  P("محمد صلاح","M. SALAH","ATT","ليفربول","#C8102E",89,"EG"),
+  P("لاوتارو مارتينيز","L. MARTINEZ","ATT","إنتر","#0068A8",88,"AR"),
+  P("روبرت ليفاندوفسكي","R. LEWANDOWSKI","ATT","برشلونة","#A50044",88,"PL"),
+  P("بوكايو ساكا","B. SAKA","ATT","أرسنال","#EF0107",87,"GB"),
+  P("فيل فودين","P. FODEN","ATT","مانشستر سيتي","#6CABDD",87,"GB"),
+  P("أنطوان غريزمان","A. GRIEZMANN","ATT","أتلتيكو مدريد","#CB3524",87,"FR"),
+  P("لامين يامال","L. YAMAL","ATT","برشلونة","#A50044",86,"ES"),
+  P("عثمان ديمبيلي","O. DEMBELE","ATT","باريس سان جيرمان","#004170",86,"FR"),
+  P("رافاييل لياو","R. LEAO","ATT","ميلان","#FB090B",85,"PT"),
+  P("رياض محرز","R. MAHREZ","ATT","الأهلي","#0E7A3C",84,"DZ"),
+  P("نيكو ويليامز","N. WILLIAMS","ATT","أتلتيك بلباو","#EE2523",84,"ES"),
+  P("فيكتور أوسيمين","V. OSIMHEN","ATT","غلطة سراي","#A90432",86,"NG"),
+  P("داروين نونيز","D. NUNEZ","ATT","ليفربول","#C8102E",82,"UY"),
+  P("عمر مرموش","O. MARMOUSH","ATT","مانشستر سيتي","#6CABDD",83,"EG")
+];
 const FLAG_KEYS = Object.keys(FLAGS);
 
 /* ============ audio (synthesised, no files) ============ */
@@ -380,10 +506,23 @@ const PACKS = [
   {name:"الباك التاني", from:4, count:4, band:[72,90]},
   {name:"الباك التالت", from:8, count:3, band:[76,94]}
 ];
+const RIVAL_XI = ["G. DONNARUMMA","D. CARVAJAL","W. SALIBA","D. ALABA","T. HERNANDEZ",
+  "N. BARELLA","PEDRI","M. ODEGAARD","B. SAKA","L. MARTINEZ","R. LEAO"];
 const S = {
   pack:0, i:0, slot:0, squad:new Array(11).fill(null),
-  target:84, cur:null, phase:"start", busy:false, risked:false
+  rival:new Array(11).fill(null), taken:new Set(),
+  cur:null, phase:"start", busy:false, view:"you"
 };
+function rivalSquad(){
+  return RIVAL_XI.map(e=>{
+    const pl = PLAYERS.find(p=>p.e===e);
+    return pl ? Object.assign({},pl) : null;
+  });
+}
+function ovrOf(arr){
+  const f = arr.filter(Boolean);
+  return f.length ? Math.round(f.reduce((a,c)=>a+c.r,0)/f.length) : 0;
+}
 
 /* ============ helpers ============ */
 const $ = id => document.getElementById(id);
@@ -391,10 +530,10 @@ const rnd = (a,b)=> a + Math.random()*(b-a);
 const ri = (a,b)=> Math.round(rnd(a,b));
 const clamp = (v,a,b)=> Math.max(a,Math.min(b,v));
 const surname = n => n.split(" ").pop();
-const usedNames = new Set();
 
-function playerArt(kit, num){
-  const [c1,c2]=kit;
+
+function playerArt(c1, num){
+  const c2 = "#0b1208";
   const id = "g"+num+Math.floor(Math.random()*1e6);
   return `<svg viewBox="0 0 100 160" preserveAspectRatio="xMidYMax meet">
     <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
@@ -418,13 +557,18 @@ function playerArt(kit, num){
   </svg>`;
 }
 
-function newPlayer(pos, band){
-  let nm; do { nm = NAMES[ri(0,NAMES.length-1)]; } while(usedNames.has(nm) && usedNames.size < NAMES.length-2);
-  usedNames.add(nm);
-  const [lo,hi] = band;
-  const rating = ri(lo,hi);
-  return {pos, name:nm, rating, flag:FLAG_KEYS[ri(0,FLAG_KEYS.length-1)],
-    kit:KITS[ri(0,KITS.length-1)], num:ri(2,29)};
+function draft(pos){
+  const pool = PLAYERS.filter(p=>p.pos===pos && !S.taken.has(p.e));
+  const bag = pool.length ? pool : PLAYERS.filter(p=>p.pos===pos);
+  const pl = bag[Math.floor(Math.random()*bag.length)];
+  S.taken.add(pl.e);
+  return Object.assign({}, pl);
+}
+function rarity(r){
+  if(r>=88) return "gold";
+  if(r>=84) return "lime";
+  if(r>=80) return "silver";
+  return "bronze";
 }
 
 /* ============ render ============ */
@@ -437,18 +581,31 @@ function buildSlots(){
     d.innerHTML = `<span class="ph">${POS[p]}</span>`;
     host.appendChild(d);
   });
+  const rh = $("rivalSlots"); rh.innerHTML="";
+  S.rival.forEach((pl,idx)=>{
+    if(!pl) return;
+    const d=document.createElement("div");
+    d.className="slot filled rival";
+    d.style.left=SLOT_POS[idx][0]+"%"; d.style.top=SLOT_POS[idx][1]+"%";
+    d.innerHTML = `<span class="r">${pl.r}</span><span class="n">${surname(pl.e)}</span>`;
+    rh.appendChild(d);
+  });
+}
+function setView(v){
+  S.view = v;
+  $("slots").style.display = v==="you" ? "" : "none";
+  $("rivalSlots").style.display = v==="rival" ? "" : "none";
+  $("tabYou").classList.toggle("on", v==="you");
+  $("tabRival").classList.toggle("on", v==="rival");
+  $("pitch").classList.toggle("rv", v==="rival");
 }
 function fillSlot(idx, pl){
   const d=$("slot"+idx);
   d.classList.add("filled","pop");
-  d.innerHTML = `<span class="r">${pl.rating}</span><span class="n">${surname(pl.name)}</span>`;
+  d.innerHTML = `<span class="r">${pl.r}</span><span class="n">${surname(pl.e)}</span>`;
   setTimeout(()=>d.classList.remove("pop"),460);
 }
-function ovr(){
-  const filled = S.squad.filter(Boolean);
-  if(!filled.length) return 0;
-  return Math.round(filled.reduce((a,c)=>a+c.rating,0)/filled.length);
-}
+function ovr(){ return ovrOf(S.squad); }
 function paintOvr(animate){
   const v = ovr();
   const el = $("ovrYou");
@@ -477,28 +634,29 @@ function renderBack(n){
       <div class="rays"></div><div class="num">${n}</div><div class="q">?</div></div>`;
 }
 function renderFlag(pl){
-  const f = FLAGS[pl.flag];
-  $("cardBody").innerHTML = `<div class="face oct flagface">
+  const f = FLAGS[pl.nat] || FLAGS.EG;
+  $("cardBody").innerHTML = `<div class="face oct flagface rar-${rarity(pl.r)}">
       <div class="fl">${f.svg}</div>
-      <div class="rt"><b>${pl.rating}</b><span>${f.n}</span></div></div>`;
+      <div class="rt"><b>${pl.r}</b><span>${f.n}</span></div></div>`;
 }
 function renderPlayer(pl){
-  const f = FLAGS[pl.flag];
-  $("cardBody").innerHTML = `<div class="face oct playerface">
-      <div class="art"><div class="burst"></div><div class="ring"></div>${playerArt(pl.kit,pl.num)}</div>
-      <div class="bar"><span class="chip">${pl.rating}</span>
+  const f = FLAGS[pl.nat] || FLAGS.EG;
+  $("cardBody").innerHTML = `<div class="face oct playerface rar-${rarity(pl.r)}">
+      <div class="art"><div class="burst"></div><div class="ring"></div>${playerArt(pl.cc,pl.r)}</div>
+      <div class="bar"><div class="r1"><span class="chip">${pl.r}</span>
         <span class="fl">${f.svg}</span>
         <span class="pos">${POS_EN[pl.pos]}</span>
-        <span class="nm">${pl.name}</span></div></div>`;
+        <span class="nm">${pl.e}</span></div>
+        <div class="r2"><i style="background:${pl.cc}"></i>${pl.club}</div></div></div>`;
 }
 
 /* ============ flow ============ */
 function startRun(){
   S.pack=0; S.i=0; S.slot=0; S.squad=new Array(11).fill(null);
-  S.cur=null; S.phase="start"; S.busy=false; usedNames.clear();
-  S.target = [78,80,82][0];
-  buildSlots(); paintOvr(false);
-  $("ovrRival").textContent = S.target;
+  S.cur=null; S.phase="start"; S.busy=false; S.taken=new Set();
+  S.rival = rivalSquad();
+  buildSlots(); paintOvr(false); setView("you");
+  $("ovrRival").textContent = ovrOf(S.rival);
   $("card").classList.remove("show","flip","shake","enter");
   $("stamp").classList.remove("on");
   $("delta").classList.remove("on");
@@ -514,7 +672,7 @@ function startRun(){
 function openCard(){
   const pk = PACKS[S.pack];
   const pos = SLOT_ORDER[S.slot];
-  S.cur = newPlayer(pos, pk.band);
+  S.cur = draft(pos);
   S.risked = false;
   S.phase="offer";
   $("btnMain").disabled = true;
@@ -552,7 +710,7 @@ function revealFlag(){
     $("btnMain").textContent="اقبل الصفقة";
     $("btnRisk").style.display="block";
     $("btnRisk").textContent="خاطر";
-    setHint(`تقييم ${S.cur.rating} · ${FLAGS[S.cur.flag].n}`);
+    setHint(`تقييم ${S.cur.r} · ${FLAGS[S.cur.nat]?FLAGS[S.cur.nat].n:""}`);
   },620);
 }
 
@@ -565,7 +723,7 @@ function riskCard(){
   if(S.busy) return; S.busy=true;
   $("btnRisk").disabled=true; $("btnMain").disabled=true;
   const card=$("card");
-  const old = S.cur.rating;
+  const old = S.cur.r;
   const roll = Math.random();
   let d;
   if(roll < .34) d = ri(3,11);
@@ -575,7 +733,7 @@ function riskCard(){
   Snd.riser();
   card.classList.add("flip");
   setTimeout(()=>{
-    S.cur = Object.assign({}, S.cur, {rating:nv});
+    S.cur = Object.assign({}, S.cur, {r:nv});
     renderFlag(S.cur);
     Snd.flip();
   },270);
@@ -626,8 +784,6 @@ function dock(){
     if(S.slot >= 11){ finish(); return; }
     if(S.slot >= PACKS[S.pack].from + PACKS[S.pack].count){
       S.pack++;
-      S.target = [78,80,82][S.pack] || 82;
-      $("ovrRival").textContent = S.target;
       setHint(`${PACKS[S.pack].name} · ${PACKS[S.pack].count} كروت`);
     }
     $("btnMain").textContent = (S.slot === PACKS[S.pack].from) ? "افتح الباك" : "كشف الكارت";
@@ -637,20 +793,34 @@ function dock(){
 }
 
 function finish(){
-  const you = ovr();
+  const you = ovr(), them = ovrOf(S.rival);
   S.phase="done";
   $("btnMain").disabled=true;
   $("resYou").textContent = you;
-  $("resOp").textContent = S.target;
-  const win = you >= S.target;
-  $("verdict").textContent = win ? "كسبت الخصم" : "الخصم كسب";
-  $("verdict").style.color = win ? "#C8FF3D" : "#93c5fd";
+  $("resOp").textContent = them;
+  const win = you > them, draw = you === them;
+  $("verdict").textContent = win ? "كسبت الخصم" : draw ? "تعادل" : "الخصم كسب";
+  $("verdict").style.color = win ? "#C8FF3D" : draw ? "#fbbf24" : "#93c5fd";
   $("resSub").textContent = win
-    ? "تشكيلة كاملة بأعلى من تقييم الخصم. جرّب تاني وتحاول توصل أعلى."
-    : `ناقصك ${S.target-you} نقاط. المخاطرة ممكن ترفعك، بس ممكن تقلب عليك.`;
+    ? `تشكيلتك أعلى من تشكيلة الخصم بـ ${you-them}. جرّب تاني وتشوف تقدر توصل لكام.`
+    : draw ? "نفس التقييم بالظبط. المخاطرة الأخيرة كانت هتحسمها."
+    : (them-you===1 ? "ناقصة نقطة واحدة. المخاطرة ممكن ترفعك، بس ممكن تقلب عليك."
+      : `ناقصك ${them-you} نقاط. المخاطرة ممكن ترفعك، بس ممكن تقلب عليك.`);
+  // line by line
+  const lines = [["حراسة","GK"],["دفاع","DEF"],["وسط","MID"],["هجوم","ATT"]];
+  $("h2h").innerHTML = lines.map(([lb,pos])=>{
+    const a = ovrOf(S.squad.filter(p=>p&&p.pos===pos));
+    const b = ovrOf(S.rival.filter(p=>p&&p.pos===pos));
+    const cls = a>b ? "up" : a<b ? "dn" : "";
+    return `<div class="hrow"><span class="hl">${lb}</span>
+      <span class="hv ${cls}">${a||"-"}</span><span class="hvs">:</span>
+      <span class="hv2">${b||"-"}</span></div>`;
+  }).join("");
+  const best = S.squad.filter(Boolean).sort((x,y)=>y.r-x.r)[0];
+  if(best) $("resSub").textContent += ` أفضل كارت عندك: ${best.e} (${best.r}).`;
   setTimeout(()=>{
     $("ovResult").classList.add("on");
-    win ? Snd.win() : Snd.lose();
+    win ? Snd.win() : draw ? Snd.stinger() : Snd.lose();
   },600);
 }
 
@@ -679,9 +849,13 @@ $("sound").addEventListener("click", e=>{
 });
 document.addEventListener("pointerdown", ()=>Snd.unlock(), {once:true});
 
+S.rival = rivalSquad();
 buildSlots();
 paintOvr(false);
-$("ovrRival").textContent = "78";
+$("ovrRival").textContent = ovrOf(S.rival);
+setView("you");
+$("tabYou").addEventListener("click", ()=>setView("you"));
+$("tabRival").addEventListener("click", ()=>setView("rival"));
 $("card").classList.remove("show");
 </script>
 </body>
