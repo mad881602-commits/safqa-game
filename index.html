@@ -587,7 +587,7 @@ function buildSlots(){
     const d=document.createElement("div");
     d.className="slot filled rival";
     d.style.left=SLOT_POS[idx][0]+"%"; d.style.top=SLOT_POS[idx][1]+"%";
-    d.innerHTML = `<span class="r">${pl.r}</span><span class="n">${surname(pl.e)}</span>`;
+    d.innerHTML = `<span class="r">${pl.r}</span><span class="n" style="font-size:${surname(pl.e).length>9?"4.6px":"6px"}">${surname(pl.e)}</span>`;
     rh.appendChild(d);
   });
 }
@@ -602,7 +602,7 @@ function setView(v){
 function fillSlot(idx, pl){
   const d=$("slot"+idx);
   d.classList.add("filled","pop");
-  d.innerHTML = `<span class="r">${pl.r}</span><span class="n">${surname(pl.e)}</span>`;
+  d.innerHTML = `<span class="r">${pl.r}</span><span class="n" style="font-size:${surname(pl.e).length>9?"4.6px":"6px"}">${surname(pl.e)}</span>`;
   setTimeout(()=>d.classList.remove("pop"),460);
 }
 function ovr(){ return ovrOf(S.squad); }
