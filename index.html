@@ -525,7 +525,7 @@ const G = {mode:"solo", names:["فريقك","الخصم"], p:0, res:[null,null]}
 function rivalSquad(){
   const used = new Set();
   return SLOT_ORDER.map(pos=>{
-    const bag = PLAYERS.filter(p=>p.pos===pos && p.r>=82 && !used.has(p.e));
+    const bag = PLAYERS.filter(p=>p.pos===pos && p.r>=77 && p.r<=87 && !used.has(p.e));
     const src = bag.length ? bag : PLAYERS.filter(p=>p.pos===pos);
     const pl = src[Math.floor(Math.random()*src.length)];
     used.add(pl.e);
