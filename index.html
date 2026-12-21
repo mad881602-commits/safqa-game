@@ -861,10 +861,10 @@ function reasonText(m){
   else if(d === -2) first = "الخصم كان الأخطر على المرمى في أغلب المباراة";
   else first = "فرق واضح في الفاعلية قدام المرمى لصالح الخصم";
   let second;
-  if(d === 0 && m.gA === 0) second = "والدفاعين كانوا في يومهم";
+  if(d === 0 && m.gA === 0) second = "الدفاعين كانوا في يومهم";
   else if(d > 0 && edgeA > edgeB + 1.6) second = "خط هجومك كان أقوى من دفاعهم";
   else if(d < 0 && edgeB > edgeA + 1.6) second = "هجوم الخصم لقي مساحات في دفاعك";
-  else second = "والفرق جه من التفاصيل الصغيرة";
+  else second = "الفرق جه من التفاصيل الصغيرة";
   return first + "، و" + second + ".";
 }
 function scorersHtml(list){
