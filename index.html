@@ -216,15 +216,24 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
 .nfield{display:block;margin:10px 0;font-size:12px;color:#9fb08a;text-align:right}
 .nfield input{display:block;width:100%;margin-top:6px;background:#0d1608;border:1px solid rgba(200,255,61,.35);
   border-radius:12px;color:#eaf5d8;padding:12px;font-size:15px;font-weight:800;text-align:center;font-family:inherit}
+.pbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:0}
+.pbig{font-size:13px;font-weight:900;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbig.you{color:#e9d5ff}.pbig.rival{color:#dbeafe}
+.psub{font-size:7.5px;color:var(--muted);letter-spacing:.3px}
+.povr{font-family:ui-monospace,monospace;font-size:25px;font-weight:900;line-height:1}
+.povr.you{color:var(--lime)}.povr.rival{color:#93c5fd}
 .hnames{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:900;margin:0 2px 8px}
 .hnames b:first-child{color:var(--lime)}
 .hnames b:last-child{color:#93c5fd}
 .scorers{display:flex;flex-direction:column;gap:3px;margin:2px 0 8px;font-size:10.5px;color:#cfe0bd;min-height:0}
-.scorers>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.scorers>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}
 .scorers .sc{background:rgba(255,255,255,.06);border-radius:999px;padding:2px 7px;white-space:nowrap}
 .scorers .sc b{color:var(--lime)}
 #scA .sc{border:1px solid rgba(200,255,61,.45);color:#e6f7c6}
 #scB .sc{border:1px solid rgba(147,197,253,.45);color:#dbeafe}
+.sclab{font-size:10px;font-weight:900;padding:2px 4px}
+.sclab.you{color:var(--lime)}.sclab.rival{color:#93c5fd}
+.sc.none{opacity:.5}
 .panel .rules{text-align:right;font-size:12.5px;line-height:1.85;color:#dbe8cb;margin:6px 0 12px}
 .panel .rules b{color:var(--lime)}
 .tabs{position:absolute;top:8px;left:8px;display:flex;gap:6px;z-index:6}
@@ -269,12 +278,12 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
   <section id="studio">
     <div class="pres you">
       <div class="cam">CAM 1</div><div class="rec"></div>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><circle cx="50" cy="34" r="15" fill="#2f4470"/><path d="M18 100c0-19 14-30 32-30s32 11 32 30z" fill="#2f4470"/></svg>
+      <div class="pbody"><div class="pbig you" id="bigYou">فريقك</div><div class="psub">تقييم التشكيلة</div><div class="povr you" id="povrYou">—</div></div>
       <div class="who"><span class="pill name" id="nameYou">فريقك</span><span class="pill ovr" id="ovrYou">—</span></div>
     </div>
     <div class="pres rival">
       <div class="cam">CAM 2</div><div class="rec"></div>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><circle cx="50" cy="34" r="15" fill="#243a5e"/><path d="M18 100c0-19 14-30 32-30s32 11 32 30z" fill="#243a5e"/></svg>
+      <div class="pbody"><div class="pbig rival" id="bigRival">الخصم</div><div class="psub">تقييم التشكيلة</div><div class="povr rival" id="povrRival">—</div></div>
       <div class="who"><span class="pill name" id="nameRival">الخصم</span><span class="pill ovr" id="ovrRival">84</span></div>
     </div>
   </section>
@@ -309,7 +318,7 @@ button:disabled{filter:grayscale(.7) brightness(.7)}
       <div class="rules">
         <b>صفقة</b> — تقبل الكارت بتقييمه.<br>
         <b>مقلب</b> — تخاطر: ممكن يطلع أعلى، وممكن يطلع أقل بكتير.<br>
-        آخر حاجة: تقييم تشكيلتك ضد تقييم الخصم.
+        آخر حاجة: ماتش محاكاة بين تشكيلتك وتشكيلة الخصم — الأقوى مش دايمًا بيكسب.
       </div>
       <button id="btnSolo" type="button">العب لوحدك</button>
       <button id="btnDuo" class="ghost" type="button">اتنين على نفس الموبايل</button>
@@ -622,6 +631,7 @@ function fillSlot(idx, pl){
 function ovr(){ return ovrOf(S.squad); }
 function paintOvr(animate){
   const v = ovr();
+  if($("povrYou")) $("povrYou").textContent = v || "—";
   const el = $("ovrYou");
   if(!animate){ el.textContent = v || "—"; return; }
   const from = parseInt(el.textContent,10)||0, to=v, t0=performance.now();
@@ -653,10 +663,35 @@ function renderFlag(pl){
       <div class="fl">${f.svg}</div>
       <div class="rt"><b>${pl.r}</b><span>${f.n}</span></div></div>`;
 }
+const THUMBS = {};
+const CHUNK_SIZE = 80;
+const P_IDX = {};
+PLAYERS.forEach(function(p,i){ P_IDX[p.e] = i; });
+const CHUNK_TOTAL = Math.ceil(PLAYERS.length / CHUNK_SIZE);
+const chunksTried = {};
+function loadChunk(i){
+  if(chunksTried[i] || i < 0 || i >= CHUNK_TOTAL) return;
+  chunksTried[i] = 1;
+  fetch("c" + i + ".json").then(function(r){ return r.ok ? r.json() : {}; }).then(function(o){
+    Object.assign(THUMBS, o);
+    if(S.cur && o[S.cur.e]) renderPlayer(S.cur);
+  }).catch(function(){});
+}
+function prefetchThumbs(){
+  for(let i=0;i<CHUNK_TOTAL;i++) setTimeout(function(){ loadChunk(i); }, i*220);
+}
+function thumbUrl(pl){
+  const b = THUMBS[pl.e];
+  if(b) return "data:image/webp;base64," + b;
+  if(pl.f) return "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(pl.f) + "?width=240";
+  return null;
+}
 function faceArt(pl){
-  if(!pl.f) return playerArt(pl.cc, pl.r);
-  const u = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(pl.f) + "?width=240";
-  return `<img class="pface" alt="" loading="lazy" src="${u}" onerror="this.style.display='none'">`;
+  const u = thumbUrl(pl);
+  if(!u) return playerArt(pl.cc, pl.r);
+  const idx = P_IDX[pl.e];
+  if(idx != null) loadChunk(Math.floor(idx / CHUNK_SIZE));
+  return `<img class="pface" alt="" src="${u}" onerror="this.style.display='none'">`;
 }
 function creditOf(pl){ return pl.f ? "© " + pl.au.slice(0,26) + " · " + pl.li : ""; }
 function renderPlayer(pl){
@@ -684,6 +719,9 @@ function startRun(){
   S.rival = duo ? [] : rivalSquad();
   buildSlots(); paintOvr(false); setView("you");
   $("ovrRival").textContent = duo ? "—" : ovrOf(S.rival);
+  if($("povrRival")) $("povrRival").textContent = duo ? "—" : ovrOf(S.rival);
+  if($("bigYou")) $("bigYou").textContent = duo ? G.names[G.p] : "فريقك";
+  if($("bigRival")) $("bigRival").textContent = duo ? G.names[1-G.p] : "الخصم";
   $("card").classList.remove("show","flip","shake","enter");
   $("stamp").classList.remove("on");
   $("delta").classList.remove("on");
@@ -869,7 +907,7 @@ function reasonText(m){
   return first + "، و" + second + ".";
 }
 function scorersHtml(list){
-  if(!list.length) return "";
+  if(!list.length) return '<span class="sc none">مفيش أهداف</span>';
   return list.map(s=>`<span class="sc">⚽ ${s.m}' ${surname(s.e)}</span>`).join("");
 }
 function showResult(m, nameA, nameB){
@@ -880,8 +918,8 @@ function showResult(m, nameA, nameB){
   const win = m.gA > m.gB, draw = m.gA === m.gB;
   $("verdict").textContent = win ? (G.mode==="duo" ? nameA + " كسب" : "كسبت " + nameB) : draw ? "تعادل" : (G.mode==="duo" ? nameB + " كسب" : nameB + " كسب");
   $("verdict").style.color = win ? "#C8FF3D" : draw ? "#fbbf24" : "#93c5fd";
-  $("scA").innerHTML = scorersHtml(m.scorersA);
-  $("scB").innerHTML = scorersHtml(m.scorersB);
+  $("scA").innerHTML = `<span class="sclab you">${esc2(nameA)}</span>` + scorersHtml(m.scorersA);
+  $("scB").innerHTML = `<span class="sclab rival">${esc2(nameB)}</span>` + scorersHtml(m.scorersB);
   const lines = [["حراسة","GK"],["دفاع","DEF"],["وسط","MID"],["هجوم","ATT"]];
   $("h2h").innerHTML = lines.map(([lb,pos])=>{
     const a = ovrOf(S.squad.filter(p=>p&&p.pos===pos));
@@ -923,6 +961,7 @@ function duoFinish(){
 
 /* ============ wiring ============ */
 function beginRun(){
+  prefetchThumbs();
   $("ovStart").classList.remove("on");
   startRun();
   setHint("الباك الأول · ٤ كروت");
