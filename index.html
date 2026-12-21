@@ -844,21 +844,25 @@ function simMatch(A,B){
   const atk = t => 0.58*lineAvg(t,"ATT") + 0.42*lineAvg(t,"MID");
   const def = t => 0.60*lineAvg(t,"DEF") + 0.40*lineAvg(t,"GK");
   const aA=atk(A), bA=atk(B), aD=def(A), bD=def(B);
-  const lamA = clamp(1.28*Math.pow(aA/bD, 3.4), 0.18, 4.4);
-  const lamB = clamp(1.28*Math.pow(bA/aD, 3.4), 0.18, 4.4);
-  const gA = Math.min(6, pois(lamA)), gB = Math.min(6, pois(lamB));
+  const lamA = clamp(1.30*Math.pow(aA/bD, 2.7), 0.20, 3.6);
+  const lamB = clamp(1.30*Math.pow(bA/aD, 2.7), 0.20, 3.6);
+  const gA = Math.min(5, pois(lamA)), gB = Math.min(5, pois(lamB));
   return {gA, gB, aA, bA, aD, bD, scorersA:pickScorers(A,gA), scorersB:pickScorers(B,gB)};
 }
 function reasonText(m){
-  const edgeA = (m.aA - m.bD), edgeB = (m.bA - m.aD);
-  const parts = [];
-  if(Math.abs(edgeA-edgeB) < 1.6) parts.push("المباراة كانت متكافئة والفرق جه من التفاصيل الصغيرة");
-  else if(edgeA > edgeB) parts.push("خط هجومك كان أخطر من دفاعهم");
-  else parts.push("هجوم الخصم لقي مساحات في دفاعك");
-  if(m.gA===m.gB) parts.push("والنتيجة ثبتت لحد آخر دقيقة");
-  else if(m.gA>m.gB) parts.push("وسجلت في التوقيت اللي فرق");
-  else parts.push("والخصم استغل أنصاف الفرص");
-  return parts.join("، ") + ".";
+  const d = m.gA - m.gB;
+  const edgeA = m.aA - m.bD, edgeB = m.bA - m.aD;
+  let first;
+  if(d >= 3) first = "فرق واضح في الفاعلية قدام المرمى";
+  else if(d === 2) first = "كنت الأخطر على المرمى في أغلب المباراة";
+  else if(d === 1) first = "مباراة متكافئة حسمتها التفاصيل";
+  else if(d === 0) first = "مباراة متكافئة واتقفلت بالتعادل";
+  else if(d === -1) first = "مباراة متكافئة والخصم كان أهدى قدام المرمى";
+  else if(d === -2) first = "الخصم كان الأخطر على المرمى في أغلب المباراة";
+  else first = "فرق واضح في الفاعلية قدام المرمى لصالح الخصم";
+  const second = Math.abs(edgeA-edgeB) < 1.6 ? "والفرق جه من التفاصيل الصغيرة"
+    : edgeA > edgeB ? "خط هجومك كان أقوى من دفاعهم" : "هجوم الخصم لقي مساحات في دفاعك";
+  return first + "، و" + second + ".";
 }
 function scorersHtml(list){
   if(!list.length) return "";
